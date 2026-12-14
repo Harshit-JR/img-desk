@@ -1,6 +1,5 @@
 # IMG Desk
 
-IIT Roorkee IMG issue tracker. Step 8 prepares the development environment.
 Django runs on Windows. Docker Compose runs PostgreSQL 16 and Redis 7.
 
 ## First setup
@@ -30,6 +29,3 @@ docker compose exec -T redis redis-cli ping
 
 Expect PONG, clean checks and postgresql. Use docker compose stop to pause services.
 The named volume keeps database files across container recreation.
-
-Defer makemigrations and migrate until accounts.User, AUTH_USER_MODEL and the
-Iteration 1 schema agree. See [development notes](docs/setup.md).

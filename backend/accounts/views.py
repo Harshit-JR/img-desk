@@ -1,3 +1,87 @@
-from django.shortcuts import render
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
+from rest_framework.views import APIView
+from .serializers import RegisterSerializer, VerifyEmailSerializer, ResendOTPSerializer
+from .services import register_user, verify_email, resend_signup_otp
 
-# Create your views here.
+class RegistrationThrottle(AnonRateThrottle):
+    rate = "10/hour"
+
+class RegisterView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [RegistrationThrottle]
+
+    def post(self,request):
+        serializer = RegisterSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        register_user(**serializer.validated_data)
+
+        return Response(
+            {
+                "message": (
+                    "If registration is available, check your "
+                    "email for a verification code."
+                )
+            },
+            status=status.HTTP_202_ACCEPTED,
+        )
+
+class VerifyEmailThrottle(AnonRateThrottle):
+    scope = "verify_email"
+    rate = "20/hour"
+
+class VerifyEmailView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [VerifyEmailThrottle]
+
+    def post(self,request):
+        serializer = VerifyEmailSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        verified = verify_email(**serializer.validated_data)
+
+        if not verified:
+            return Response(
+                {
+                    "message": "Invalid or expired OTP."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(
+            {
+                "message": "Email verified successfully."
+            },
+            status=status.HTTP_200_OK,
+        )
+
+class ResendOTPThrottle(AnonRateThrottle):
+    scope = "resend_otp"
+    rate = "5/hour"
+
+
+class ResendOTPView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ResendOTPThrottle]
+
+    def post(self, request):
+        serializer = ResendOTPSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        resend_signup_otp(**serializer.validated_data)
+
+        return Response(
+            {
+                "message": (
+                    "If your account requires verification, "
+                    "a new OTP will be sent."
+                )
+            },
+            status=status.HTTP_202_ACCEPTED,
+        )
+    

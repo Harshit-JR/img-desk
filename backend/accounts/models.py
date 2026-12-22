@@ -38,3 +38,31 @@ class User(AbstractUser):
     
     def __str__(self):
         return self.email
+
+class EmailOTP(models.Model):
+    class Purpose(models.TextChoices):
+        SIGNUP = "signup", "Signup"
+        RESET = "reset", "Reset"
+    email = models.EmailField(max_length=255)
+    otp_hash = models.CharField(max_length=128)
+    purpose = models.CharField(
+        max_length=20,
+        choices=Purpose.choices,
+    )
+
+    expires_at = models.DateTimeField()
+
+    is_used = models.BooleanField(default=False)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "email_otps"
+
+        indexes = [
+            models.Index(
+                fields=["email", "purpose", "-created_at"],
+            ),
+        ]
+    def __str__(self):
+        return f"{self.email}-{self.purpose}"

@@ -51,7 +51,7 @@ def issue_otp(email,purpose):
         raise OTPRequestError("Email is already verified")
     
     if purpose == EmailOTP.Purpose.RESET and not user.is_email_verified:
-        raise ValueError("Email is not verified")
+        raise OTPRequestError("Email is not verified")
     
     now = timezone.now()
 

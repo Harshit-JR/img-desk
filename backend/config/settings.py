@@ -160,6 +160,7 @@ SIMPLE_JWT = {
     "BLACKLIST_AFTER_ROTATION": True,
 
     "AUTH_HEADER_TYPES": ("Bearer",),
+    "CHECK_REVOKE_TOKEN": True,
 
     "USER_AUTHENTICATION_RULE": (
         "accounts.authentication.user_authentication_rule"

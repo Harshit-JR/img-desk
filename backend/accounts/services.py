@@ -5,6 +5,12 @@ from django.contrib.auth.hashers import make_password, check_password
 from django.core.mail import send_mail
 from django.utils import timezone
 from django.db import transaction
+from django.contrib.auth.password_validation import validate_password
+
+from rest_framework_simplejwt.token_blacklist.models import (
+    OutstandingToken,
+    BlacklistedToken,
+)
 
 from .models import EmailOTP, User
 
@@ -172,3 +178,46 @@ def resend_signup_otp(email):
         )
     except (User.DoesNotExist,OTPRequestError):
         return
+
+def forgot_password(email):
+    try:
+        issue_otp(
+            email=email,
+            purpose=EmailOTP.Purpose.RESET,
+        )
+    except (User.DoesNotExist,OTPRequestError):
+        return
+    
+@transaction.atomic
+def reset_password(email,otp,new_password):
+    email = email.strip().lower()
+
+    user = User.objects.select_for_update().filter(
+        email=email,
+        is_email_verified=True,
+        is_active = True,
+    ).first()
+
+    if not user:
+        return False
+    
+    verified = verify_otp(
+        email=email,
+        otp=otp,
+        purpose=EmailOTP.Purpose.RESET,
+    )
+
+    if not verified:
+        return False
+    
+    validate_password(new_password,user=user)
+
+    user.set_password(new_password)
+    user.save(update_fields=["password"])
+
+    tokens = OutstandingToken.objects.filter(user=user)
+
+    for token in tokens:
+        BlacklistedToken.objects.get_or_create(token=token)
+    
+    return True

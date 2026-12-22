@@ -49,6 +49,43 @@ class LoginSerializer(TokenObtainPairSerializer):
         attrs["email"] = attrs["email"].strip().lower()
 
         return super().validate(attrs)
-    
 
-      
+class ForgotPasswordSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=255)
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+class ResetPasswordSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=255)
+
+    otp = serializers.RegexField(
+        regex=r"^[0-9]{6}$",
+        write_only=True,
+        trim_whitespace=False,
+    )
+
+    new_password = serializers.CharField(
+        write_only = True,
+        trim_whitespace = False,
+        max_length = 128,
+    )
+
+    confirm_password = serializers.CharField(
+        write_only=True,
+        trim_whitespace = False,
+        max_length = 128,
+    )
+
+    def validate_email(self,value):
+        return value.strip().lower()
+
+    def validate(self,attrs):
+        if attrs["new_password"]!=attrs["confirm_password"]:
+            raise serializers.ValidationError({
+                "confirm_password": "Passwords do not match."
+            })
+
+        attrs.pop("confirm_password")
+
+        return attrs

@@ -3,8 +3,9 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
-from .serializers import RegisterSerializer, VerifyEmailSerializer, ResendOTPSerializer, LoginSerializer
-from .services import register_user, verify_email, resend_signup_otp
+from django.core.exceptions import ValidationError
+from .serializers import RegisterSerializer, VerifyEmailSerializer, ResendOTPSerializer, LoginSerializer, ForgotPasswordSerializer, ResetPasswordSerializer
+from .services import register_user, verify_email, resend_signup_otp, forgot_password, reset_password
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -108,3 +109,62 @@ class RefreshView(TokenRefreshView):
 
 class LogoutView(TokenBlacklistView):
     pass
+
+class ForgotPasswordThrottle(AnonRateThrottle):
+    scope = "forgot_password"
+    rate = "5/hour"
+
+class ForgotPasswordView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes=[]
+    throttle_classes=[ForgotPasswordThrottle]
+
+    def post(self,request):
+        serializer = ForgotPasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        forgot_password(**serializer.validated_data)
+
+        return Response(
+            {
+                "message":(
+                    "If the account is eligible, "
+                    "a password reset code will be sent."
+                )
+            },
+            status=status.HTTP_202_ACCEPTED,
+        )
+
+class ResetPasswordThrottle(AnonRateThrottle):
+    scope = "reset_password"
+    rate = "15/hour"
+
+class ResetPasswordView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes=[]
+    throttle_classes=[ResetPasswordThrottle]
+
+    def post(self,request):
+        serializer = ResetPasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            success = reset_password(
+                **serializer.validated_data
+            )
+        except ValidationError as error:
+            return Response(
+                {"new_password": error.messages},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not success:
+            return Response(
+                {"message": "Invalid or expired reset code."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response(
+            {"message": "Password reset successfully."},
+            status=status.HTTP_200_OK,
+        )

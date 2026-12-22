@@ -3,8 +3,13 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
-from .serializers import RegisterSerializer, VerifyEmailSerializer, ResendOTPSerializer
+from .serializers import RegisterSerializer, VerifyEmailSerializer, ResendOTPSerializer, LoginSerializer
 from .services import register_user, verify_email, resend_signup_otp
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+    TokenBlacklistView,
+)
 
 class RegistrationThrottle(AnonRateThrottle):
     rate = "10/hour"
@@ -85,3 +90,21 @@ class ResendOTPView(APIView):
             status=status.HTTP_202_ACCEPTED,
         )
     
+class LoginThrottle(AnonRateThrottle):
+    scope = "login"
+    rate = "10/minute"
+
+class LoginView(TokenObtainPairView):
+    serializer_class = LoginSerializer
+    throttle_classes = [LoginThrottle]
+
+class RefreshThrottle(AnonRateThrottle):
+    scope = "token_refresh"
+    rate = "30/minute"
+
+
+class RefreshView(TokenRefreshView):
+    throttle_classes = [RefreshThrottle]
+
+class LogoutView(TokenBlacklistView):
+    pass

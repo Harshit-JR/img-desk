@@ -1,6 +1,7 @@
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers 
 from .models import User
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 class RegisterSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=150)
@@ -42,6 +43,12 @@ class ResendOTPSerializer(serializers.Serializer):
     def validate_email(self, value):
         return value.strip().lower()
 
+class LoginSerializer(TokenObtainPairSerializer):
+
+    def validate(self,attrs):
+        attrs["email"] = attrs["email"].strip().lower()
+
+        return super().validate(attrs)
     
 
       

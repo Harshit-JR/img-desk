@@ -1,6 +1,8 @@
 from django.contrib import admin
 
 from .models import App, AppMembership
+
+
 @admin.register(App)
 class AppAdmin(admin.ModelAdmin):
     list_display = (
@@ -11,7 +13,19 @@ class AppAdmin(admin.ModelAdmin):
         "issue_seq",
         "created_at",
     )
-    search_fields = ("name","slug","key_prefix")
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj:
+            return (*self.readonly_fields, "key_prefix")
+        return self.readonly_fields
+
+    def save_model(self, request, obj, form, change):
+        if change:
+            obj.save(update_fields=[f for f in form.changed_data if f != "issue_seq"])
+        else:
+            super().save_model(request, obj, form, change)
+
+    search_fields = ("name", "slug", "key_prefix")
 
     prepopulated_fields = {
         "slug": ("name",),
@@ -22,6 +36,7 @@ class AppAdmin(admin.ModelAdmin):
         "created_at",
         "last_doc_synced_at",
     )
+
 
 @admin.register(AppMembership)
 class AppMembershipAdmin(admin.ModelAdmin):

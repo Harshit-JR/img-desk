@@ -108,7 +108,7 @@ def list_issues(
     }
     if sort not in orders or not 1 <= limit <= 100 or not 1 <= page <= 100000:
         raise ValidationError("Invalid sort or pagination.")
-    rows = qs.select_related("app", "assignee", "reporter").order_by(
+    rows = qs.select_related("app", "assignee", "reporter", "parent_issue").order_by(
         orders[sort], "-id"
     )
     return {

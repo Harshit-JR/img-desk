@@ -5,10 +5,11 @@ from rest_framework.views import APIView
 from .selectors import list_apps_for_user
 from .serializers import AppListSerializer
 
-class AppListView(APIView):
-    permission_classes=[IsAuthenticated]
 
-    def get(self,request):
+class AppListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
         memberships = list_apps_for_user(
             actor=request.user,
         )
@@ -18,6 +19,8 @@ class AppListView(APIView):
             many=True,
         )
 
-        return Response({
-            "apps": serializer.data,
-        })
+        return Response(
+            {
+                "apps": serializer.data,
+            }
+        )

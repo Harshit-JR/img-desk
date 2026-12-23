@@ -34,7 +34,7 @@ class Changes(Strict):
     )
     title = s.CharField(max_length=255, required=False)
     description = s.CharField(max_length=50000, required=False)
-    parent = s.CharField(required=False, allow_null=True, max_length=20)
+    parent = s.CharField(required=False, allow_null=True, max_length=21)
     is_sensitive = s.BooleanField(required=False)
 
 
@@ -47,7 +47,7 @@ class Decision(Strict):
     action = s.ChoiceField(
         choices=["accept", "decline", "merge", "reopen", "related", "blocks"]
     )
-    target = s.CharField(required=False, max_length=20)
+    target = s.CharField(required=False, max_length=21)
 
 
 class Filters(Strict):

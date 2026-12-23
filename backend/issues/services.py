@@ -143,8 +143,10 @@ def decide(actor, key, data):
         i.relations.filter(kind="duplicate_of").delete()
     else:
         if action in ("accept", "decline", "merge"):
-            if i.status != "triage" or i.is_incident:
-                raise ValidationError("Requires a non-incident in triage.")
+            if i.status != "triage" or (
+                i.is_incident and i.incident_state != "resolved"
+            ):
+                raise ValidationError("Requires triage without an active incident.")
             i.status = "backlog" if action == "accept" else "cancelled"
             if i.status == "cancelled":
                 i.resolved_at = timezone.now()

@@ -48,7 +48,7 @@ class Issue(models.Model):
     sequence_number = models.PositiveIntegerField()
 
     key = models.CharField(
-        max_length=20,
+        max_length=21,
         unique=True,
     )
 

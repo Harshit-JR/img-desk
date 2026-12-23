@@ -1,0 +1,9 @@
+.venv
+.env*
+*.sqlite3
+__pycache__
+**/__pycache__
+*.log
+media
+uploads
+.ruff_cache

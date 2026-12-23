@@ -29,3 +29,29 @@ docker compose exec -T redis redis-cli ping
 
 Expect PONG, clean checks and postgresql. Use docker compose stop to pause services.
 The named volume keeps database files across container recreation.
+
+## Run the backend
+
+From the root after first setup, run the full local stack with Docker Desktop.
+Stop any previous server on port 8000 first. Compose runs migrations before the API starts.
+
+```powershell
+docker compose -f docker-compose.yml -f compose.backend.yml up --build
+```
+
+For local Python development keep PostgreSQL and Redis running and use the following commands.
+The ASGI server supports REST, WebSockets and MCP together. Run the worker and scheduler
+in separate terminals from backend for background work, or use the Compose stack.
+
+```powershell
+.\backend\.venv\Scripts\Activate.ps1
+Set-Location backend
+python manage.py migrate
+python manage.py test --settings=config.test_settings
+python -m uvicorn config.asgi:application --reload
+# separate terminals, same environment
+python -m celery -A config.celery:app worker --pool=solo
+python -m celery -A config.celery:app beat --schedule "$env:TEMP\img-desk-beat"
+```
+
+See the [backend walkthrough](docs/backend.md) for endpoints, demo accounts and verification.

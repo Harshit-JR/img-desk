@@ -1,16 +1,17 @@
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 from django.core.exceptions import ValidationError
-from .serializers import RegisterSerializer, VerifyEmailSerializer, ResendOTPSerializer, LoginSerializer, ForgotPasswordSerializer, ResetPasswordSerializer
+from .serializers import RegisterSerializer, VerifyEmailSerializer, ResendOTPSerializer, LoginSerializer, ForgotPasswordSerializer, ResetPasswordSerializer, MeSerializer
 from .services import register_user, verify_email, resend_signup_otp, forgot_password, reset_password
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
     TokenBlacklistView,
 )
+from .selectors import get_user_profile
 
 class RegistrationThrottle(AnonRateThrottle):
     rate = "10/hour"
@@ -166,5 +167,18 @@ class ResetPasswordView(APIView):
 
         return Response(
             {"message": "Password reset successfully."},
+            status=status.HTTP_200_OK,
+        )
+
+class MeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self,request):
+        user = get_user_profile(request.user)
+
+        serializer = MeSerializer(user)
+
+        return Response(
+            serializer.data,
             status=status.HTTP_200_OK,
         )

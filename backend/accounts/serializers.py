@@ -2,6 +2,7 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers 
 from .models import User
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from projects.models import AppMembership
 
 class RegisterSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=150)
@@ -89,3 +90,48 @@ class ResetPasswordSerializer(serializers.Serializer):
         attrs.pop("confirm_password")
 
         return attrs
+
+class MembershipSerializer(serializers.ModelSerializer):
+    app_name = serializers.CharField(
+        source="app.name",
+        read_only = True,
+    )
+
+    app_slug = serializers.CharField(
+        source = "app.slug",
+        read_only = True,
+    )
+
+    key_prefix = serializers.CharField(
+        source = "app.key_prefix",
+        read_only = True,
+    )
+
+    class Meta:
+        model = AppMembership
+        fields = [
+            "app_name",
+            "app_slug",
+            "key_prefix",
+            "role",
+        ]
+        read_only_fields = ["role"]
+
+class MeSerializer(serializers.ModelSerializer):
+    memberships = MembershipSerializer(
+        many=True,
+        read_only=True,
+    )
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "email",
+            "full_name",
+            "avatar_url",
+            "is_email_verified",
+            "is_workspace_admin",
+            "memberships",
+        ]
+        read_only_fields = fields

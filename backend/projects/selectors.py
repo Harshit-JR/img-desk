@@ -5,5 +5,5 @@ def list_apps_for_user(*, actor):
         return AppMembership.objects.none()
     
     return (
-        AppMembership.obejcts.filter(user=actor).select_related("app").order_by("app__name")
+        AppMembership.objects.filter(user=actor).select_related("app").order_by("app__name")
     )

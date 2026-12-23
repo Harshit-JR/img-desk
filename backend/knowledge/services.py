@@ -136,8 +136,8 @@ def ranked(qs, query, *fields):
     )
 
 
-def search(actor, query="", app=None, docs=False):
-    apps = actor.memberships.filter(role__in=TEAM)
+def search(actor, query="", app=None, docs=False, mcp=False):
+    apps = actor.memberships.filter(role__in=WRITERS if mcp else TEAM)
     if app:
         apps = apps.filter(app__slug=app)
     ids = apps.values("app_id")
@@ -162,7 +162,9 @@ def search(actor, query="", app=None, docs=False):
         }
     books = ranked(
         Workbook.objects.filter(
-            issue__app_id__in=ids, status="published"
+            issue__app_id__in=ids,
+            status="published",
+            **({"issue__is_sensitive": False} if mcp else {}),
         ).select_related("issue"),
         query,
         "summary",
@@ -175,9 +177,10 @@ def search(actor, query="", app=None, docs=False):
         "prevention_followups",
     )
     entries = ranked(
-        RunbookEntry.objects.filter(workbook__issue__app_id__in=ids).select_related(
-            "workbook__issue"
-        ),
+        RunbookEntry.objects.filter(
+            workbook__issue__app_id__in=ids,
+            **({"workbook__issue__is_sensitive": False} if mcp else {}),
+        ).select_related("workbook__issue"),
         query,
         "topic",
         "content",

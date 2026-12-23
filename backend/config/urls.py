@@ -31,3 +31,5 @@ urlpatterns += [
     path("api/notifications/<int:pk>/read/", notifications.mark),
 ]
 urlpatterns.append(path("api/", include("knowledge.urls")))
+
+urlpatterns.append(path("api/mcp/", include("mcp_server.urls")))

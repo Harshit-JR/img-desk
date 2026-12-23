@@ -54,6 +54,7 @@ def list_issues(
     sort="newest",
     page=1,
     limit=25,
+    mcp=False,
 ):
     qs = visible(actor, team_only=mine)
     reporter = False
@@ -65,6 +66,11 @@ def list_issues(
         qs = qs.filter(app_id=membership.app_id)
     elif not mine:
         qs = visible(actor, team_only=True)
+    if mcp:
+        qs = qs.filter(
+            is_sensitive=False,
+            app_id__in=actor.memberships.filter(role__in=WRITERS).values("app_id"),
+        )
     if mine:
         qs = qs.filter(assignee=actor)
         sort = "priority"

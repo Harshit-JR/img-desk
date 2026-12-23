@@ -30,3 +30,4 @@ urlpatterns += [
     path("api/notifications/", notifications.inbox),
     path("api/notifications/<int:pk>/read/", notifications.mark),
 ]
+urlpatterns.append(path("api/", include("knowledge.urls")))

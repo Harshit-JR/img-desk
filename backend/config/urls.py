@@ -16,10 +16,17 @@ Including another URLconf
 """
 
 from django.contrib import admin
-from django.urls import path,include
+from django.urls import path, include
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/", include("accounts.urls")),
     path("api/apps/", include("projects.urls")),
+]
+urlpatterns.append(path("api/", include("issues.urls")))
+from notifications import views as notifications
+
+urlpatterns += [
+    path("api/notifications/", notifications.inbox),
+    path("api/notifications/<int:pk>/read/", notifications.mark),
 ]

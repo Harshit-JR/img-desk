@@ -5,7 +5,7 @@ from .models import Issue
 class Strict(s.Serializer):
     def to_internal_value(self, data):
         if not hasattr(data, "keys") or set(data.keys()) - set(self.fields):
-            raise s.ValidationError("Unexpected fields.")
+            raise s.ValidationError({"non_field_errors": ["Unexpected fields."]})
         return super().to_internal_value(data)
 
 

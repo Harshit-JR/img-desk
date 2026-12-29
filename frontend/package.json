@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "format": "prettier --write src index.html vite.config.ts eslint.config.js \"tsconfig*.json\" package.json",
+    "format:check": "prettier --check src index.html vite.config.ts eslint.config.js \"tsconfig*.json\" package.json"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
@@ -27,6 +29,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.4.0",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.44.0",

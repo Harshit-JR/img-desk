@@ -2,11 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <script>
+      try {
+        if (localStorage.getItem('desk-theme') === 'dark')
+          document.documentElement.dataset.theme = 'dark'
+      } catch {
+        /* Use the light theme when storage is unavailable. */
+      }
+    </script>
     <title>IMG Desk</title>
   </head>
+
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script
+      type="module"
+      src="/src/main.tsx"
+    ></script>
   </body>
 </html>

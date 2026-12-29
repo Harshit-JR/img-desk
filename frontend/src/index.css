@@ -1,6 +1,91 @@
-@import "@fontsource-variable/inter";
-@import "tailwindcss";
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
 
 @theme {
-  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-brand: #304fb8;
+  --color-muted: #586274;
+  --color-line: #e3e6ee;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-ink: var(--text);
+  --color-outline: var(--border);
+  --color-surface: var(--surface);
+  --color-secondary: var(--secondary);
+  --color-control: var(--control);
+  --color-soft: var(--soft);
+  --color-active: var(--active);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+}
+
+:root {
+  color-scheme: light;
+  --page: #f8f9fc;
+  --surface: #fff;
+  --text: #161e32;
+  --secondary: #434e63;
+  --soft: #f1f3f8;
+  --border: #828ca0;
+  --control: #fff;
+  --active: #eaf0ff;
+  --primary: #3758c9;
+  --on-primary: white;
+  --green: #106649;
+  --amber: #804a05;
+  --red: #ad3838;
+  --violet: #6745ab;
+  --shadow: 0 1px 3px #18275808;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #19181c;
+  --surface: #222126;
+  --text: #e8e5eb;
+  --secondary: #cbc7d0;
+  --soft: #2e2c33;
+  --border: #7c7784;
+  --control: #28262d;
+  --active: #3c3549;
+  --primary: #bba8dc;
+  --on-primary: #251e30;
+  --color-brand: #cdbbe9;
+  --color-muted: #b1acba;
+  --color-line: #3c3942;
+  --green: #9dc8b1;
+  --amber: #e5bf8e;
+  --red: #edaaa5;
+  --violet: #d9aecb;
+  --shadow: 0 2px 5px #120f171c;
+}
+
+body {
+  @apply bg-page text-ink text-sm leading-normal tracking-[-0.012em];
+}
+button,
+select,
+summary {
+  @apply cursor-pointer;
+}
+button,
+summary {
+  transition:
+    background-color 0.14s,
+    color 0.14s;
+}
+:focus-visible,
+.search:focus-within {
+  @apply outline-2 outline-solid outline-brand outline-offset-2;
+}
+svg {
+  @apply size-[17px] flex-none stroke-[1.8];
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  summary {
+    transition: none;
+  }
 }

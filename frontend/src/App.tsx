@@ -1,10 +1,154 @@
+import { useState } from 'react'
+import { Inbox, PanelLeft, UserRound, Files, ChevronDown, ChevronRight } from 'lucide-react'
 import ThemeButton from './components/ThemeButton'
+import { Brand, AppMark } from './components/Brand'
+import { apps, reportApps } from './sampleIssues'
+
+const mixed: Record<string, string> = {
+  chakra: 'Maintainer',
+  'channel-i': 'Developer',
+  noticeboard: 'Viewer',
+}
 
 export default function App() {
+  const [scope, setScope] = useState('all')
+  const [role, setRole] = useState('Reporter')
+  const [collapsed, setCollapsed] = useState(false)
+  const reporter = role === 'Reporter'
+  const roleFor = (app: string) => (role === 'Mixed' ? mixed[app] : role)
+  const available = reporter ? reportApps : apps.filter((a) => roleFor(a.slug))
+  const maintainer = available.some((a) => roleFor(a.slug) === 'Maintainer')
+  const views: Record<string, string> = {
+    ...(maintainer ? { inbox: 'Triage' } : {}),
+    ...(reporter ? { all: 'All reports' } : { mine: 'My issues' }),
+    ...Object.fromEntries(available.map((a) => [a.slug, a.name])),
+  }
+  const currentRole = roleFor(scope) ?? role
   return (
-    <main className="flex items-center justify-between gap-4 border-b border-line bg-surface p-4 sm:p-8">
-      <h1 className="text-2xl font-semibold">IMG Desk</h1>
-      <ThemeButton />
-    </main>
+    <div className="flex min-h-dvh">
+      <a
+        href="#content"
+        className="skip"
+      >
+        Skip to content
+      </a>
+      {!collapsed && (
+        <aside className="sticky top-0 flex h-dvh w-[236px] flex-none flex-col overflow-auto border-r border-line bg-surface">
+          <Brand />
+          <nav
+            className="px-3.5 py-6"
+            aria-label="Workspace"
+          >
+            {maintainer && (
+              <button
+                aria-pressed={scope === 'inbox'}
+                onClick={() => setScope('inbox')}
+              >
+                <Inbox /> Triage{' '}
+              </button>
+            )}
+            {reporter ? (
+              <button
+                aria-pressed={scope === 'all'}
+                onClick={() => setScope('all')}
+              >
+                <Files /> All reports{' '}
+              </button>
+            ) : (
+              <button
+                aria-pressed={scope === 'mine'}
+                onClick={() => setScope('mine')}
+              >
+                <UserRound /> My issues
+              </button>
+            )}
+            <h2>Applications</h2>
+            {available.map((app) => (
+              <button
+                key={app.slug}
+                aria-pressed={scope === app.slug}
+                onClick={() => setScope(app.slug)}
+              >
+                <AppMark slug={app.slug} />
+                {app.name}
+                {role === 'Mixed' && (
+                  <small className="number ml-auto text-[12px] tabular-nums">
+                    {roleFor(app.slug)}
+                  </small>
+                )}
+              </button>
+            ))}
+          </nav>
+          <div className="identity mt-auto border-t border-line p-5 text-[13px] font-semibold">
+            <span className="avatar">{reporter ? 'CD' : 'AK'}</span>
+            <div>
+              {reporter ? 'CSE Dept. Office' : 'Aman Kapoor'}
+              <small>{currentRole}</small>
+            </div>
+          </div>
+        </aside>
+      )}
+      <main className="min-w-0 flex-1">
+        <header className="min-h-[68px] border-b border-line bg-surface px-[3%] py-2.5">
+          <button
+            className="icon sidebar-toggle"
+            aria-label="Toggle sidebar"
+            aria-expanded={!collapsed}
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            <PanelLeft />
+          </button>
+          <div className="crumb">
+            {reporter ? 'Reporter portal' : 'Workspace'} <ChevronRight />{' '}
+            <strong>{views[scope]}</strong>
+          </div>
+          <div className="mobile-brand">
+            <Brand />
+          </div>
+          <label className="preview relative ml-auto text-[12px]">
+            Preview
+            <select
+              aria-label="Preview role"
+              value={role}
+              onChange={(e) => {
+                setRole(e.target.value)
+                setScope(e.target.value === 'Reporter' ? 'all' : 'chakra')
+              }}
+            >
+              {['Reporter', 'Maintainer', 'Developer', 'Viewer', 'Mixed'].map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+            <ChevronDown />
+          </label>
+          <ThemeButton />
+        </header>
+        <div
+          className="mx-auto max-w-[1330px] px-[clamp(20px,4vw,68px)] py-[clamp(26px,3.6vw,58px)]"
+          id="content"
+          tabIndex={-1}
+        >
+          <label className="mobile-nav">
+            {reporter ? 'Show reports for' : 'Workspace'}
+            <select
+              aria-label="Workspace"
+              value={scope}
+              onChange={(e) => setScope(e.target.value)}
+            >
+              {Object.entries(views).map(([id, name]) => (
+                <option
+                  key={id}
+                  value={id}
+                >
+                  {name}
+                  {role === 'Mixed' && mixed[id] ? ' · ' + mixed[id] : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+          <h1>{views[scope]}</h1>
+        </div>
+      </main>
+    </div>
   )
 }

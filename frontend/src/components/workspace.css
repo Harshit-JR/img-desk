@@ -1,0 +1,469 @@
+@reference "../index.css";
+
+.workspace .heading {
+  @apply flex-wrap;
+}
+.workspace h1 {
+  @apply flex items-center gap-3;
+}
+.count {
+  @apply place-items-center bg-soft text-muted;
+  display: inline-grid;
+  font-size: 12px;
+  font-weight: 580;
+  letter-spacing: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 7px;
+}
+h1 .count {
+  @apply bg-active text-brand;
+  height: 27px;
+  min-width: 27px;
+  font-size: 14px;
+}
+.toolbar {
+  @apply flex items-center;
+}
+.filter,
+.clear,
+.rank,
+.issue-type,
+.replies,
+.properties label,
+.properties label > span,
+.read-only,
+.incident-note,
+.byline,
+.byline span,
+.audience,
+.audience button,
+.composer-actions {
+  @apply flex items-center gap-[7px];
+}
+
+.filter,
+.clear {
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.filter {
+  @apply relative justify-center text-secondary rounded-lg bg-control;
+  border: 1px solid var(--border);
+  padding: 0 11px;
+}
+.filter svg {
+  width: 15px;
+  color: var(--color-muted);
+}
+.filter svg:last-child {
+  width: 13px;
+}
+.filter select {
+  @apply absolute w-full;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+}
+.filter:focus-within {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+.filter:last-child {
+  @apply ml-auto;
+}
+.filter:hover {
+  @apply bg-soft;
+}
+.filter[data-active='true'] {
+  @apply bg-active text-brand;
+  border-color: currentColor;
+}
+.clear {
+  color: var(--color-brand);
+  padding-inline: 4px;
+}
+
+.lane summary {
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 15px;
+  gap: 9px;
+}
+.lane summary svg:first-child {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.1;
+  color: var(--color-muted);
+}
+.lane [data-phase='In progress'] svg:first-child {
+  color: var(--amber);
+}
+.lane [data-phase='In review'] svg:first-child {
+  color: var(--violet);
+}
+.lane [data-phase='Done'] svg:first-child {
+  color: var(--green);
+}
+.lane summary svg:last-child {
+  @apply ml-auto text-muted;
+}
+.lane:not([open]) summary svg:last-child {
+  transform: rotate(-90deg);
+}
+.lane summary:hover {
+  @apply bg-soft;
+}
+.rows {
+  @apply border border-line bg-surface;
+  border-radius: 13px;
+  box-shadow: var(--shadow);
+  overflow: clip;
+}
+.rows summary {
+  background: color-mix(in srgb, var(--soft) 62%, var(--surface));
+}
+.rows .lane + .lane,
+.rows .issue {
+  @apply border-t border-line;
+}
+.rows :focus-visible {
+  outline-offset: -3px;
+}
+.issue {
+  @apply w-full text-left grid gap-3 items-center;
+  min-height: 56px;
+  grid-template-columns: 69px minmax(0, 1fr) 42px 125px 90px 30px 56px;
+  padding: 11px 17px;
+}
+.issue:hover {
+  background: color-mix(in srgb, var(--active) 58%, var(--surface));
+}
+.code,
+.time,
+.replies {
+  @apply text-muted whitespace-nowrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.code {
+  font-weight: 520;
+  letter-spacing: 0.01em;
+}
+
+.replies {
+  gap: 5px;
+}
+.replies svg {
+  width: 14px;
+}
+
+.rank,
+.issue-type {
+  font-size: 12px;
+  font-weight: 510;
+  gap: 5px;
+  justify-self: start;
+}
+.rank {
+  @apply text-secondary;
+}
+.rank svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.3;
+}
+.rank[data-priority='Urgent'] {
+  color: var(--red);
+}
+.rank[data-priority='High'] svg {
+  color: var(--amber);
+}
+.rank[data-priority='Low'] svg {
+  @apply text-brand;
+}
+.issue-type {
+  color: var(--color-muted);
+  line-height: 1.4;
+}
+.issue-type svg {
+  width: 15px;
+}
+.issue-type[data-label='Outage'] {
+  color: var(--red);
+}
+.issue-type[data-label^='Feature'] svg {
+  color: var(--violet);
+}
+.issue-type[data-label^='Content'] svg {
+  @apply text-brand;
+}
+.avatar[data-person='Riya Shah'] {
+  color: var(--violet);
+  background: color-mix(in srgb, currentColor 12%, var(--surface));
+}
+.avatar[data-person='Priya Nair'] {
+  color: var(--green);
+  background: color-mix(in srgb, currentColor 10%, var(--surface));
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: start;
+  gap: 14px;
+}
+@container (min-width:975px) {
+  .board {
+    grid-template-columns: repeat(auto-fit, minmax(18%, 1fr));
+    gap: 10px;
+  }
+}
+.board summary {
+  padding: 0 4px;
+}
+.board .issue {
+  @apply flex flex-wrap gap-2.5;
+  padding: 15px;
+  margin: 5px 0 12px;
+}
+.board .issue:hover {
+  border-color: var(--color-brand);
+}
+.board .title {
+  flex-basis: 100%;
+  order: 3;
+  min-height: 42px;
+}
+.board .issue-type {
+  order: 2;
+  margin-left: auto;
+}
+.board .rank {
+  order: 4;
+}
+.board .replies {
+  order: 5;
+  margin-left: auto;
+}
+.board .time {
+  order: 6;
+}
+.board .avatar {
+  order: 7;
+}
+.properties {
+  @apply grid gap-3;
+  margin: 22px 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.properties label {
+  display: grid;
+  grid-template-rows: auto minmax(38px, auto);
+  font-size: 13px;
+}
+.properties label > span:first-child {
+  @apply text-muted;
+}
+.properties strong {
+  font-weight: 560;
+}
+.properties select {
+  @apply min-w-0 w-full;
+  padding-inline: 6px;
+}
+.read-only,
+.incident-note {
+  font-size: 13px;
+  margin-bottom: 15px;
+  padding: 10px 14px;
+  background: var(--soft);
+  border-radius: 9px;
+}
+.incident-note svg {
+  color: var(--amber);
+}
+.conversation {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+}
+.conversation h3 {
+  font-weight: 620;
+}
+.byline {
+  @apply flex-wrap gap-2;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.byline small,
+.composer small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.byline span {
+  @apply text-brand gap-1;
+  font-size: 11px;
+}
+.byline span[data-audience='Internal'] {
+  color: var(--amber);
+}
+.byline svg {
+  width: 12px;
+}
+.composer {
+  @apply rounded-xl gap-2.5 bg-surface;
+  border: 1px solid var(--border);
+  padding: 12px;
+  margin-top: 16px;
+}
+.composer[data-private='true'] {
+  background: color-mix(in srgb, var(--amber) 5%, var(--surface));
+}
+.audience {
+  @apply flex-wrap;
+}
+.audience button {
+  padding: 8px;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 560;
+  border-radius: 7px;
+}
+.audience button[aria-pressed='true'] {
+  @apply text-brand bg-active;
+}
+.audience button:first-child[aria-pressed='true'] {
+  color: var(--amber);
+  background: color-mix(in srgb, currentColor 10%, var(--surface));
+}
+.composer textarea {
+  border: none;
+  background: transparent;
+  padding: 8px;
+  resize: vertical;
+  min-height: 70px;
+}
+.composer-actions {
+  @apply justify-between flex-wrap;
+}
+.composer .primary {
+  min-height: 38px;
+  font-size: 13px;
+}
+.primary:disabled {
+  @apply bg-soft text-muted;
+  cursor: not-allowed;
+}
+@container (max-width:870px) {
+  .toolbar .search {
+    @apply w-full;
+  }
+  .rows .issue {
+    grid-template-columns: 65px minmax(0, 1fr) 36px 80px 28px;
+    gap: 6px 10px;
+  }
+  .rows .issue-type {
+    grid-area: 2/2/3/4;
+  }
+  .rows .time {
+    grid-area: 2/1;
+    justify-self: start;
+  }
+}
+@container (max-width:570px) {
+  .toolbar {
+    gap: 6px;
+    margin: 16px 0;
+  }
+  .filter,
+  .clear {
+    font-size: 12px;
+    padding: 0 8px;
+    min-height: 42px;
+    gap: 4px;
+  }
+  .filter svg:last-of-type {
+    display: none;
+  }
+  .rows .issue {
+    @apply flex flex-wrap;
+    padding: 14px;
+    gap: 8px 12px;
+  }
+  .rows .title {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .rows .issue-type {
+    order: 2;
+    margin-left: auto;
+  }
+  .rows .rank {
+    order: 4;
+  }
+  .rows .replies {
+    order: 5;
+    margin-left: auto;
+  }
+  .rows .time {
+    order: 6;
+  }
+  .rows .avatar {
+    order: 7;
+  }
+  .workspace .switch button {
+    min-height: 40px;
+  }
+  .board {
+    grid-template-columns: 1fr;
+  }
+  .board .title {
+    min-height: auto;
+  }
+}
+@media (max-width: 540px) {
+  .properties {
+    grid-template-columns: 1fr;
+  }
+  .properties label {
+    grid-template-columns: 1fr 1.4fr;
+    grid-template-rows: auto;
+    min-height: 36px;
+  }
+
+  .composer {
+    padding: 8px;
+  }
+  .composer-actions small {
+    flex: 1;
+  }
+  .composer .primary {
+    padding-inline: 9px;
+  }
+}
+
+@container (min-width:975px) and (max-width:1240px) {
+  .board .issue {
+    padding: 12px;
+    gap: 8px;
+  }
+  .board .rank {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .board .replies {
+    margin-left: 0;
+  }
+  .board .avatar {
+    @apply ml-auto;
+  }
+  .board .issue-type {
+    font-size: 11px;
+  }
+  .board .title {
+    min-height: 0;
+  }
+}

@@ -1,13 +1,14 @@
-import { office } from './workspace'
+import { useMatch, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { PanelLeft, UserRound, Files, ChevronDown, ChevronRight } from 'lucide-react'
+import ThemeButton from './components/ThemeButton'
+import IssueList from './components/IssueList'
+import { Portal } from './components/Reports'
+import { Brand, AppMark } from './components/Brand'
+import { apps, reportApps, samples, initialReports } from './sampleIssues'
+import { office, user } from './workspace'
 import { asReport, usePreview } from './usePreview'
 import './components/controls.css'
-
-import { Portal } from './components/Reports'
-import { useState } from 'react'
-import { Inbox, PanelLeft, UserRound, Files, ChevronDown, ChevronRight } from 'lucide-react'
-import ThemeButton from './components/ThemeButton'
-import { Brand, AppMark } from './components/Brand'
-import { apps, reportApps } from './sampleIssues'
 
 const mixed: Record<string, string> = {
   chakra: 'Maintainer',
@@ -16,23 +17,38 @@ const mixed: Record<string, string> = {
 }
 
 export default function App() {
-  const [scope, setScope] = useState('all')
-  const [role, setRole] = useState('Reporter')
+  const route = useMatch('/issues/:key/:tab?')
+  const navigate = useNavigate()
+  const [activeScope, setActiveScope] = useState(() =>
+    route
+      ? ([...samples, ...initialReports].find((issue) => issue.key === route.params.key)
+          ?.app ?? 'chakra')
+      : 'all',
+  )
+  function setScope(value: string) {
+    setActiveScope(value)
+    if (route) navigate('/')
+  }
+  const [role, setRole] = useState(route ? 'Viewer' : 'Reporter')
   const [collapsed, setCollapsed] = useState(false)
-  const { issues: all, threads, post, create, reopen } = usePreview()
-  const own = all
-    .filter((i) => i.reporter === office && reportApps.some((a) => a.slug === i.app))
-    .map(asReport)
+  const { issues: all, threads, post, create, change, reopen } = usePreview()
   const reporter = role === 'Reporter'
   const roleFor = (app: string) => (role === 'Mixed' ? mixed[app] : role)
   const available = reporter ? reportApps : apps.filter((a) => roleFor(a.slug))
-  const maintainer = available.some((a) => roleFor(a.slug) === 'Maintainer')
+  const workspace = all.filter((i) => !reporter && roleFor(i.app))
+  const own = all
+    .filter((i) => i.reporter === office && reportApps.some((a) => a.slug === i.app))
+    .map(asReport)
   const views: Record<string, string> = {
-    ...(maintainer ? { inbox: 'Triage' } : {}),
     ...(reporter ? { all: 'All reports' } : { mine: 'My issues' }),
     ...Object.fromEntries(available.map((a) => [a.slug, a.name])),
   }
-  const currentRole = roleFor(scope) ?? role
+  const detail = workspace.find((i) => i.key === route?.params.key)
+  const scope = detail && activeScope !== 'mine' ? detail.app : activeScope
+  const currentRole = roleFor(detail?.app ?? scope) ?? role
+  const issues = workspace.filter((i) =>
+    scope === 'mine' ? i.owner === user : i.app === scope,
+  )
   return (
     <div className="flex min-h-dvh">
       <a
@@ -48,14 +64,6 @@ export default function App() {
             className="px-3.5 py-6"
             aria-label="Workspace"
           >
-            {maintainer && (
-              <button
-                aria-pressed={scope === 'inbox'}
-                onClick={() => setScope('inbox')}
-              >
-                <Inbox /> Triage{' '}
-              </button>
-            )}
             {reporter ? (
               <button
                 aria-pressed={scope === 'all'}
@@ -97,7 +105,7 @@ export default function App() {
           <div className="identity mt-auto border-t border-line p-5 text-[13px] font-semibold">
             <span className="avatar">{reporter ? 'CD' : 'AK'}</span>
             <div>
-              {reporter ? 'CSE Dept. Office' : 'Aman Kapoor'}
+              {reporter ? 'CSE Dept. Office' : user}
               <small>{currentRole}</small>
             </div>
           </div>
@@ -116,6 +124,12 @@ export default function App() {
           <div className="crumb">
             {reporter ? 'Reporter portal' : 'Workspace'} <ChevronRight />{' '}
             <strong>{views[scope]}</strong>
+            {detail && (
+              <>
+                <ChevronRight />
+                {detail.key}
+              </>
+            )}
           </div>
           <div className="mobile-brand">
             <Brand />
@@ -127,6 +141,12 @@ export default function App() {
               value={role}
               onChange={(e) => {
                 setRole(e.target.value)
+                if (
+                  detail &&
+                  e.target.value !== 'Reporter' &&
+                  (e.target.value !== 'Mixed' || mixed[detail.app])
+                )
+                  return
                 setScope(e.target.value === 'Reporter' ? 'all' : 'chakra')
               }}
             >
@@ -176,8 +196,33 @@ export default function App() {
                 return key
               }}
             />
+          ) : route && !detail ? (
+            <section>
+              <h1>Issue unavailable</h1>
+              <p className="my-4">
+                Check the link. New reports in this preview disappear after a refresh.
+              </p>
+              <button
+                className="secondary"
+                onClick={() => navigate('/', { replace: true })}
+              >
+                Back to issues
+              </button>
+            </section>
           ) : (
-            <h1>{views[scope]}</h1>
+            <IssueList
+              detail={detail}
+              key={role + scope}
+              issues={issues}
+              role={currentRole}
+              user={user}
+              scope={scope}
+              threads={threads}
+              post={post}
+              change={change}
+              workspace={workspace}
+              reopen={reopen}
+            />
           )}
           <footer>Preview data · Reports and changes reset on reload.</footer>
         </div>

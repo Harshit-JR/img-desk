@@ -1,3 +1,8 @@
+import { office } from './workspace'
+import { asReport, usePreview } from './usePreview'
+import './components/controls.css'
+
+import { Portal } from './components/Reports'
 import { useState } from 'react'
 import { Inbox, PanelLeft, UserRound, Files, ChevronDown, ChevronRight } from 'lucide-react'
 import ThemeButton from './components/ThemeButton'
@@ -14,6 +19,10 @@ export default function App() {
   const [scope, setScope] = useState('all')
   const [role, setRole] = useState('Reporter')
   const [collapsed, setCollapsed] = useState(false)
+  const { issues: all, threads, post, create, reopen } = usePreview()
+  const own = all
+    .filter((i) => i.reporter === office && reportApps.some((a) => a.slug === i.app))
+    .map(asReport)
   const reporter = role === 'Reporter'
   const roleFor = (app: string) => (role === 'Mixed' ? mixed[app] : role)
   const available = reporter ? reportApps : apps.filter((a) => roleFor(a.slug))
@@ -53,6 +62,7 @@ export default function App() {
                 onClick={() => setScope('all')}
               >
                 <Files /> All reports{' '}
+                <span className="number ml-auto text-[12px] tabular-nums">{own.length}</span>
               </button>
             ) : (
               <button
@@ -75,6 +85,11 @@ export default function App() {
                   <small className="number ml-auto text-[12px] tabular-nums">
                     {roleFor(app.slug)}
                   </small>
+                )}
+                {reporter && (
+                  <span className="number ml-auto text-[12px] tabular-nums">
+                    {own.filter((r) => r.app === app.slug).length}
+                  </span>
                 )}
               </button>
             ))}
@@ -146,7 +161,25 @@ export default function App() {
               ))}
             </select>
           </label>
-          <h1>{views[scope]}</h1>
+          {reporter ? (
+            <Portal
+              discussion={(key) => ({
+                entries: (threads[key] ?? []).filter((e) => e.kind === 'Public'),
+                post: (entry) => post(key, entry),
+              })}
+              scope={scope}
+              reports={own}
+              reopen={(key) => reopen(key, true)}
+              onCreate={(data) => {
+                const key = create(data)
+                if (scope !== 'all') setScope(data.app)
+                return key
+              }}
+            />
+          ) : (
+            <h1>{views[scope]}</h1>
+          )}
+          <footer>Preview data · Reports and changes reset on reload.</footer>
         </div>
       </main>
     </div>

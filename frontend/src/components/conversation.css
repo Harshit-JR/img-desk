@@ -1,0 +1,342 @@
+@reference "../index.css";
+
+.page-bar,
+.back,
+.story-meta,
+.inspector summary,
+.last-change,
+.thread-links,
+.thread-links a,
+.jump,
+.reply,
+.transition-line,
+.empty-thread {
+  @apply flex items-center gap-2;
+}
+
+.back,
+.jump,
+.reply {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 540;
+  min-height: 36px;
+}
+.page-bar .secondary {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.back:hover,
+.jump:hover,
+.reply:hover {
+  @apply text-brand;
+}
+.issue-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 12px clamp(28px, 4vw, 60px);
+  align-items: start;
+}
+
+.story-meta .issue-type {
+  border-left: 1px solid var(--border);
+  margin-left: 4px;
+  padding-left: 14px;
+}
+.story h1 {
+  margin: 17px 0 12px;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.description,
+.comment p,
+.event-info p {
+  @apply text-secondary wrap-anywhere;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.inspector {
+  @apply bg-surface border border-line;
+  grid-column: 2;
+  grid-row: 1/3;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 20px;
+}
+.inspector summary {
+  font-weight: 630;
+  font-size: 15px;
+}
+.inspector .properties {
+  @apply flex flex-col gap-2.5;
+  margin: 18px 0;
+}
+.inspector .properties label {
+  @apply grid items-center gap-1.5;
+  grid-template-columns: 90px minmax(0, 1fr);
+  grid-template-rows: auto;
+  min-height: 36px;
+}
+.inspector .properties select {
+  padding: 0 4px;
+  font-size: 12px;
+}
+.last-change {
+  @apply border-t border-line text-muted;
+  padding-top: 15px;
+  font-size: 12px;
+}
+.inspector .read-only,
+.inspector .incident-note {
+  font-size: 12px;
+  align-items: flex-start;
+}
+.issue-layout .conversation {
+  grid-column: 1;
+  border: 0;
+  min-width: 0;
+  padding-top: 0;
+}
+.thread-links {
+  @apply border-b border-line flex-wrap;
+  gap: 22px;
+  margin-bottom: 20px;
+}
+.thread-links a {
+  @apply relative text-muted;
+  font-size: 14px;
+  min-height: 48px;
+  font-weight: 560;
+}
+.thread-links a span {
+  background: var(--soft);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 12px;
+}
+.thread-links a[aria-current] {
+  @apply text-brand;
+}
+.thread-links a[aria-current] span {
+  @apply bg-active;
+}
+.thread-links a[aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  background: currentColor;
+  inset-inline: 0;
+}
+.jump,
+.reply {
+  @apply ml-auto;
+}
+
+.comment .avatar {
+  width: 34px;
+  height: 34px;
+  margin-top: 4px;
+}
+.comment-body {
+  @apply bg-surface border border-line;
+  padding: 12px 16px 16px;
+  border-radius: 4px 14px 14px;
+  box-shadow: var(--shadow);
+}
+.comment-body[data-private='true'] {
+  background: color-mix(in srgb, var(--amber) 4%, var(--surface));
+  border-color: color-mix(in srgb, var(--amber) 21%, var(--color-line));
+}
+.comment-body .byline {
+  margin-bottom: 6px;
+}
+.audience-tag {
+  background: var(--active);
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-weight: 550;
+}
+.audience-tag[data-audience='Internal'] {
+  background: color-mix(in srgb, var(--amber) 11%, var(--surface));
+}
+.reply {
+  font-size: 12px;
+  min-height: 28px;
+  gap: 4px;
+}
+.reply svg {
+  width: 14px;
+}
+.conversation .composer {
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+.composer:focus-within {
+  border-color: var(--color-brand);
+}
+.composer textarea:focus-visible {
+  outline: none;
+}
+.composer .audience button {
+  min-height: 36px;
+}
+
+.timeline li {
+  @apply relative flex gap-4;
+  padding-bottom: 30px;
+}
+.timeline li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 30px;
+  left: 16px;
+  height: calc(100% - 26px);
+  width: 1px;
+  background: var(--border);
+}
+.event-mark {
+  @apply flex-none grid place-items-center text-brand bg-active;
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.event-info .byline span {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.event-info small {
+  @apply ml-auto;
+}
+.transition-line {
+  @apply flex-wrap text-muted;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.transition-line span:not(.sr-only),
+.transition-line strong {
+  @apply bg-soft border border-line;
+  padding: 4px 10px;
+  border-radius: 7px;
+}
+.transition-line strong {
+  @apply bg-active text-brand;
+  font-weight: 550;
+}
+.empty-thread {
+  padding: 25px 0;
+}
+@container (max-width:860px) {
+  .issue-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .inspector {
+    grid-column: auto;
+    grid-row: auto;
+    position: static;
+    padding: 16px;
+  }
+  .inspector .properties {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 10px 0;
+  }
+  .inspector .properties label {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(38px, auto);
+  }
+  .issue-layout .conversation {
+    margin: 0;
+  }
+  .page-bar {
+    margin-bottom: 18px;
+  }
+}
+@container (max-width:520px) {
+  .inspector .properties {
+    display: flex;
+    gap: 5px;
+  }
+  .inspector .properties label {
+    grid-template-columns: 1fr 1.4fr;
+    grid-template-rows: auto;
+  }
+  .jump {
+    display: none;
+  }
+  .thread-links {
+    gap: 14px;
+  }
+  .thread-links a {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+@media (max-width: 600px) {
+  .comment {
+    display: block;
+  }
+  .comment .avatar {
+    display: none;
+  }
+  .comment-body,
+  .conversation .composer {
+    padding: 12px;
+  }
+  .comment-body .byline {
+    @apply gap-1.5;
+  }
+  .conversation .audience {
+    gap: 3px;
+  }
+  .conversation .audience button {
+    font-size: 12px;
+    padding: 6px 4px;
+    gap: 4px;
+  }
+  .event-info small {
+    margin-left: 0;
+  }
+}
+
+.inspector summary {
+  min-height: 32px;
+}
+.inspector summary svg:last-child {
+  @apply ml-auto;
+}
+.inspector[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.inspector summary small {
+  @apply ml-auto text-brand;
+  font-weight: 550;
+}
+.inspector[open] summary small {
+  display: none;
+}
+.inspector:not([open]) {
+  padding: 12px 16px;
+}
+.inspector:not([open]) summary svg:last-child {
+  margin-left: 0;
+}
+@media (max-width: 600px) {
+  .inspector summary {
+    min-height: 40px;
+  }
+  .issue-layout {
+    @apply gap-3;
+  }
+  .inspector:not([open]) {
+    padding: 6px 12px;
+  }
+}

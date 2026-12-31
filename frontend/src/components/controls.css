@@ -1,0 +1,290 @@
+@reference "../index.css";
+
+button:disabled {
+  opacity: 0.64;
+  cursor: not-allowed;
+}
+button.primary:disabled {
+  opacity: 1;
+}
+[role='alert'],
+.sensitive,
+.sensitivity {
+  color: var(--red);
+}
+.sensitive,
+.edit-link,
+.labels,
+.resources,
+.resources a,
+.resources button,
+.issue-links a,
+.files span,
+.paging label,
+.row-tags,
+.check {
+  @apply flex items-center gap-[7px];
+}
+.sensitive,
+.labels,
+.row-tags,
+.edit-link,
+.resources,
+.issue-links,
+.paging,
+.attributes {
+  font-size: 13px;
+}
+.sensitivity {
+  display: inline;
+  width: 15px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.story-meta .edit-link {
+  margin-left: auto;
+  min-height: 34px;
+}
+.edit-link,
+.resources a,
+.resources button,
+.issue-links strong,
+.markdown a {
+  color: var(--color-brand);
+  font-weight: 560;
+}
+.edit-link:hover,
+.resources a:hover,
+.resources button:hover,
+.issue-links a:hover,
+.markdown a {
+  @apply underline;
+}
+.resources,
+.labels {
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.decisions {
+  @apply flex-wrap;
+}
+.resources a,
+.resources button,
+.issue-links a {
+  @apply wrap-anywhere min-w-0 text-left;
+  padding: 6px 0;
+}
+.resources button,
+.labels span,
+.issue-links a {
+  background: var(--soft);
+  padding: 7px 10px;
+  border-radius: 7px;
+}
+.labels span {
+  @apply text-secondary wrap-anywhere;
+}
+
+.issue-links a {
+  @apply flex-wrap;
+}
+.issue-links a strong {
+  @apply whitespace-nowrap;
+}
+
+.decisions > button {
+  min-height: 38px;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
+.files small {
+  font-size: 12px;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+.files input {
+  font-size: 13px;
+  padding: 6px;
+  cursor: pointer;
+}
+.files input::file-selector-button {
+  @apply bg-active text-brand;
+  border-radius: 5px;
+  font-weight: 550;
+  padding: 5px 10px;
+  margin-right: 10px;
+}
+.resources button {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.resources button small {
+  @apply whitespace-nowrap;
+}
+.composer fieldset {
+  @apply min-w-0;
+}
+.composer .files {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.composer .files > span:first-child {
+  @apply rounded-lg text-brand bg-active flex-wrap;
+  min-height: 38px;
+  padding: 7px 10px;
+}
+.composer .files input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+}
+.composer .files:focus-within {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.issue-page .attributes {
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 14px 6px;
+  margin: 16px 0 20px;
+  overflow-wrap: anywhere;
+}
+.attributes dd {
+  font-weight: 520;
+}
+form label.check {
+  @apply flex items-center gap-2.5;
+  flex-direction: row;
+}
+.check input {
+  min-height: 18px;
+  width: 18px;
+  accent-color: var(--primary);
+}
+.edit-link svg,
+.row-tags svg {
+  width: 14px;
+}
+.row-tags {
+  @apply text-muted flex-wrap;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.row-tags svg {
+  height: 14px;
+}
+.vacant {
+  @apply bg-soft text-muted;
+}
+
+.decisions,
+.paging {
+  @apply flex items-center;
+}
+.paging label {
+  margin-right: auto;
+}
+.paging select {
+  min-height: 34px;
+}
+.transition-line > * {
+  @apply wrap-anywhere min-w-0;
+  max-width: 100%;
+}
+.transition-line > span,
+.transition-line > strong {
+  max-height: 125px;
+  overflow: auto;
+}
+.markdown {
+  @apply wrap-anywhere text-secondary;
+  line-height: 1.65;
+}
+.markdown > * + * {
+  margin-top: 8px;
+}
+.markdown ul,
+.markdown ol {
+  list-style: disc;
+  padding-left: 22px;
+}
+.markdown ol {
+  list-style: decimal;
+}
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  font-weight: 640;
+  font-size: 16px;
+  letter-spacing: normal;
+}
+.markdown blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--border);
+}
+.markdown pre,
+.markdown code {
+  background: var(--soft);
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 2px 4px;
+}
+.markdown pre {
+  overflow: auto;
+  padding: 10px;
+}
+@media (max-width: 600px) {
+  .issue-page .attributes {
+    grid-template-columns: 1fr 1.4fr;
+    margin: 12px 0;
+    gap: 10px 5px;
+  }
+  .decisions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .decisions p {
+    grid-column: 1/-1;
+  }
+  .paging {
+    @apply gap-1;
+  }
+  .paging label {
+    @apply gap-1;
+  }
+  .paging select {
+    padding: 0 4px;
+  }
+  .story-meta .edit-link {
+    margin-left: 0;
+  }
+  .story-meta {
+    @apply gap-1.5;
+  }
+  .story h1 {
+    margin-top: 10px;
+  }
+}
+
+.selected-files button {
+  @apply text-brand underline;
+  margin-left: 8px;
+}
+dialog.compose {
+  overscroll-behavior: contain;
+}
+@media (max-width: 600px) {
+  .mobile-nav select {
+    min-width: 0;
+    max-width: 65%;
+  }
+  .preview select {
+    max-width: 110px;
+  }
+  .compose form {
+    gap: 14px;
+  }
+}

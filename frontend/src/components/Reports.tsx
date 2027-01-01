@@ -13,11 +13,13 @@ import {
   SearchX,
   X,
 } from 'lucide-react'
-import { reportApps, stages, type Report } from '../sampleIssues'
+import { reportApps, stages, type Report, type Issue } from '../sampleIssues'
 import { AppMark, AppName } from './Brand'
 
 import { FilePicker, Resources } from './Files'
 import type { Submission } from '../usePreview'
+import { TriageActions } from './IssueActions'
+import type { IssueChange } from '../workspace'
 type PortalProps = {
   reopen: (key: string) => void
   discussion: (key: string) => Discussion
@@ -393,6 +395,71 @@ export function Portal({ reports, scope, onCreate, discussion, reopen }: PortalP
           </div>
         )}
       </div>
+    </section>
+  )
+}
+
+export function Triage({
+  reports,
+  workspace,
+  change,
+}: {
+  reports: Issue[]
+  workspace: Issue[]
+  change: IssueChange
+}) {
+  const [message, setMessage] = useState('')
+  return (
+    <section>
+      <h1>Triage inbox</h1>
+      <p>Send reports to the backlog or assign them directly to Todo.</p>
+      {message && (
+        <div
+          className="notice"
+          role="status"
+        >
+          {message}
+          <button
+            className="icon"
+            aria-label="Dismiss"
+            onClick={() => setMessage('')}
+          >
+            <X />
+          </button>
+        </div>
+      )}
+      {!reports.length && (
+        <div className="empty grid justify-items-center gap-4 px-3 py-[45px] text-muted">
+          No reports awaiting review.
+        </div>
+      )}
+      {reports.map((r) => (
+        <article
+          key={r.key}
+          className="triage"
+        >
+          <AppMark slug={r.app} />
+          <div className="min-w-0 grow">
+            <span className="meta">
+              <AppName slug={r.app} /> · {r.key} · {r.label} · {r.reporter}
+            </span>
+            <h2>{r.title}</h2>
+            <p>{r.details}</p>
+            <Resources
+              files={r.files}
+              url={r.url}
+            />
+            <TriageActions
+              item={r}
+              workspace={workspace}
+              change={(i, patch, action) => {
+                change(i, patch, action)
+                setMessage(i.key + ' · ' + action)
+              }}
+            />
+          </div>
+        </article>
+      ))}
     </section>
   )
 }

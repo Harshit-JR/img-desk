@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Pencil, X, Link2 } from 'lucide-react'
+import { Archive, GitMerge, Pencil, UserPlus, X, XCircle, Link2 } from 'lucide-react'
 import type { Issue } from '../sampleIssues'
-import { type IssueChange, type Patch } from '../workspace'
+import { people, type IssueChange, type Patch } from '../workspace'
 
 type Actions = { item: Issue; workspace: Issue[]; change: IssueChange }
 
@@ -15,6 +15,141 @@ function Choices({ options }: { options: Issue[] }) {
       {i.key} · {i.title}
     </option>
   ))
+}
+
+export function TriageActions({ item, workspace, change }: Actions) {
+  const modal = useRef<HTMLDialogElement>(null)
+  const [action, setAction] = useState('Assign')
+  const targets = workspace.filter(
+    (i) => i.app === item.app && i.key !== item.key && i.status !== 'Cancelled',
+  )
+  function open(name: string) {
+    setAction(name)
+    modal.current?.showModal()
+  }
+  const active = item.incident === 'Active'
+  return (
+    <div className="decisions mt-[18px] gap-2">
+      <button
+        className="primary"
+        disabled={active}
+        onClick={() => change(item, { status: 'Backlog' }, 'Accepted into backlog.')}
+      >
+        <Archive />
+        Accept
+      </button>
+      <button
+        className="secondary"
+        onClick={() => open('Assign')}
+      >
+        <UserPlus />
+        Assign
+      </button>
+      <button
+        className="secondary"
+        disabled={active || !targets.length}
+        onClick={() => open('Merge')}
+      >
+        <GitMerge />
+        Merge
+      </button>
+      <button
+        className="secondary"
+        disabled={active}
+        onClick={() => open('Decline')}
+      >
+        <XCircle />
+        Decline
+      </button>
+      {active && <p>Resolve the incident before accepting, merging or declining.</p>}
+      <dialog
+        ref={modal}
+        className="compose"
+        aria-label={action + ' report'}
+      >
+        <form
+          key={action}
+          onSubmit={(e) => {
+            e.preventDefault()
+            const value = String(new FormData(e.currentTarget).get('target'))
+            modal.current?.close()
+            if (action === 'Assign')
+              change(
+                item,
+                { owner: value, status: 'Todo' },
+                'Assigned to ' + value + ' in Todo.',
+              )
+            if (action === 'Decline')
+              change(item, { status: 'Cancelled' }, 'Declined the report.')
+            if (action === 'Merge')
+              change(
+                item,
+                {
+                  status: 'Cancelled',
+                  links: [...item.links, { kind: 'Duplicate of', key: value }],
+                },
+                'Merged into ' + value + '.',
+              )
+          }}
+        >
+          <h2>
+            {action} {item.key}
+          </h2>
+          {action === 'Assign' && (
+            <label>
+              Assign to
+              <select
+                name="target"
+                required
+                defaultValue=""
+              >
+                <option
+                  value=""
+                  disabled
+                >
+                  Choose a team member
+                </option>
+                {people.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {action === 'Merge' && (
+            <label>
+              Duplicate of
+              <select
+                name="target"
+                required
+                defaultValue=""
+              >
+                <option
+                  value=""
+                  disabled
+                >
+                  Select another issue
+                </option>
+                <Choices options={targets} />
+              </select>
+            </label>
+          )}
+          {action !== 'Assign' && (
+            <p>This cancels the report. The reporter will see Resolved.</p>
+          )}
+          <div className="actions justify-end">
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => modal.current?.close()}
+            >
+              Cancel
+            </button>
+            <button className="primary">{action}</button>
+          </div>
+        </form>
+      </dialog>
+    </div>
+  )
 }
 
 export function EditIssue({

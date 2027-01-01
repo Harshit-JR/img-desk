@@ -1,9 +1,9 @@
 import { useMatch, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
-import { PanelLeft, UserRound, Files, ChevronDown, ChevronRight } from 'lucide-react'
+import { Inbox, PanelLeft, UserRound, Files, ChevronDown, ChevronRight } from 'lucide-react'
 import ThemeButton from './components/ThemeButton'
 import IssueList from './components/IssueList'
-import { Portal } from './components/Reports'
+import { Portal, Triage } from './components/Reports'
 import { Brand, AppMark } from './components/Brand'
 import { apps, reportApps, samples, initialReports } from './sampleIssues'
 import { office, user } from './workspace'
@@ -36,10 +36,15 @@ export default function App() {
   const roleFor = (app: string) => (role === 'Mixed' ? mixed[app] : role)
   const available = reporter ? reportApps : apps.filter((a) => roleFor(a.slug))
   const workspace = all.filter((i) => !reporter && roleFor(i.app))
+  const pending = workspace.filter(
+    (i) => i.status === 'Triage' && roleFor(i.app) === 'Maintainer',
+  )
+  const maintainer = available.some((a) => roleFor(a.slug) === 'Maintainer')
   const own = all
     .filter((i) => i.reporter === office && reportApps.some((a) => a.slug === i.app))
     .map(asReport)
   const views: Record<string, string> = {
+    ...(maintainer ? { inbox: 'Triage' } : {}),
     ...(reporter ? { all: 'All reports' } : { mine: 'My issues' }),
     ...Object.fromEntries(available.map((a) => [a.slug, a.name])),
   }
@@ -64,6 +69,17 @@ export default function App() {
             className="px-3.5 py-6"
             aria-label="Workspace"
           >
+            {maintainer && (
+              <button
+                aria-pressed={scope === 'inbox'}
+                onClick={() => setScope('inbox')}
+              >
+                <Inbox /> Triage{' '}
+                <span className="number ml-auto text-[12px] tabular-nums">
+                  {pending.length}
+                </span>
+              </button>
+            )}
             {reporter ? (
               <button
                 aria-pressed={scope === 'all'}
@@ -209,6 +225,12 @@ export default function App() {
                 Back to issues
               </button>
             </section>
+          ) : maintainer && scope === 'inbox' ? (
+            <Triage
+              reports={pending}
+              workspace={workspace}
+              change={change}
+            />
           ) : (
             <IssueList
               detail={detail}

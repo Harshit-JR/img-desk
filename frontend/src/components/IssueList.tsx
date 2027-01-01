@@ -34,7 +34,7 @@ import { states, type Issue, type Status } from '../sampleIssues'
 import { moves, people, priorities, type Entry, type IssueChange } from '../workspace'
 import { AppMark, AppName } from './Brand'
 import { Conversation } from './Conversation'
-import { EditIssue, IssueLinks } from './IssueActions'
+import { EditIssue, IssueLinks, TriageActions } from './IssueActions'
 import { Resources } from './Files'
 import { unassigned } from '../workspace'
 import { CalendarDays, CircleX, Inbox, ShieldAlert, Tags, ChevronLeft } from 'lucide-react'
@@ -295,6 +295,7 @@ function IssuePage({
             item={item}
             workspace={workspace}
           />
+          {manager && item.status === 'Triage' && <TriageActions {...actions} />}
           {manager && ['Done', 'Cancelled'].includes(item.status) && (
             <button
               className="secondary mt-4"

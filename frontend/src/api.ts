@@ -4,6 +4,10 @@ import { authenticatedQuery, logoutSession } from './requests'
 
 type Credentials = { email: string; password: string }
 
+type Message = { message: string }
+type Registration = Credentials & { full_name: string }
+type Verification = { email: string; otp: string }
+
 export type Profile = {
   id: number
   email: string
@@ -23,6 +27,24 @@ export type Profile = {
 export const api = createApi({
   baseQuery: authenticatedQuery,
   endpoints: (builder) => ({
+    forgotPassword: builder.mutation<Message, { email: string }>({
+      query: (body) => ({ url: 'auth/forgot-password/', method: 'POST', body }),
+    }),
+    resetPassword: builder.mutation<
+      Message,
+      Verification & { new_password: string; confirm_password: string }
+    >({
+      query: (body) => ({ url: 'auth/reset-password/', method: 'POST', body }),
+    }),
+    register: builder.mutation<Message, Registration>({
+      query: (body) => ({ url: 'auth/register/', method: 'POST', body }),
+    }),
+    verifyEmail: builder.mutation<Message, Verification>({
+      query: (body) => ({ url: 'auth/verify-email/', method: 'POST', body }),
+    }),
+    resendOtp: builder.mutation<Message, { email: string }>({
+      query: (body) => ({ url: 'auth/resend-otp/', method: 'POST', body }),
+    }),
     login: builder.mutation<Tokens, Credentials>({
       query: (body) => ({ url: 'auth/login/', method: 'POST', body }),
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
@@ -43,4 +65,13 @@ export const api = createApi({
   }),
 })
 
-export const { useLoginMutation, useLogoutMutation, useGetMeQuery } = api
+export const {
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
+  useRegisterMutation,
+  useVerifyEmailMutation,
+  useResendOtpMutation,
+  useLoginMutation,
+  useLogoutMutation,
+  useGetMeQuery,
+} = api

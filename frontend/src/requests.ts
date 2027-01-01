@@ -50,7 +50,17 @@ export const authenticatedQuery: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, context, options) => {
-  if (context.endpoint === 'login') return plain(args, context, options)
+  if (
+    [
+      'login',
+      'register',
+      'verifyEmail',
+      'resendOtp',
+      'forgotPassword',
+      'resetPassword',
+    ].includes(context.endpoint)
+  )
+    return plain(args, context, options)
   const { tokens, generation } = session(context)
   const result = await authorized(args, context, options)
   if (result.error?.status !== 401 || !tokens) return result

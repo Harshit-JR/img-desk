@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -112,7 +113,38 @@ class LoginThrottle(AnonRateThrottle):
     rate = "10/minute"
 
 
-class LoginView(TokenObtainPairView):
+class BrowserSessionMixin:
+    """Only same-origin browser requests with the custom header use cookies."""
+
+    cookie = "desk_refresh"
+    path = "/api/auth/"
+    uses_refresh = False
+    logout = False
+
+    def post(self, request, *args, **kwargs):
+        if request.headers.get("X-Desk-Session") != "browser":
+            return super().post(request, *args, **kwargs)
+        if request.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin":
+            return Response(status=403)
+        response = super().post(request, *args, **kwargs)
+        if self.logout:
+            response.delete_cookie(self.cookie, path=self.path, samesite="Strict")
+        else:
+            response.set_cookie(
+                self.cookie, response.data.pop("refresh"), path=self.path,
+                httponly=True, secure=not settings.DEBUG or request.is_secure(),
+                samesite="Strict",
+            )
+        response["Cache-Control"] = "no-store"
+        return response
+
+    def get_serializer(self, *args, **kwargs):
+        if self.uses_refresh and self.request.headers.get("X-Desk-Session") == "browser":
+            kwargs["data"] = {"refresh": self.request.COOKIES.get(self.cookie, "")}
+        return super().get_serializer(*args, **kwargs)
+
+
+class LoginView(BrowserSessionMixin, TokenObtainPairView):
     serializer_class = LoginSerializer
     throttle_classes = [LoginThrottle]
 
@@ -122,12 +154,14 @@ class RefreshThrottle(AnonRateThrottle):
     rate = "30/minute"
 
 
-class RefreshView(TokenRefreshView):
+class RefreshView(BrowserSessionMixin, TokenRefreshView):
+    uses_refresh = True
     throttle_classes = [RefreshThrottle]
 
 
-class LogoutView(TokenBlacklistView):
-    pass
+class LogoutView(BrowserSessionMixin, TokenBlacklistView):
+    uses_refresh = True
+    logout = True
 
 
 class ForgotPasswordThrottle(AnonRateThrottle):

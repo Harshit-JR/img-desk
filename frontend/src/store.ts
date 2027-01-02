@@ -5,7 +5,13 @@ import { api } from './api'
 const sessionListener = createListenerMiddleware()
 sessionListener.startListening({
   matcher: isAnyOf(signedIn, signedOut),
-  effect: (_, { dispatch }) => {
+  effect: (action, { dispatch }) => {
+    try {
+      if (signedIn.match(action)) sessionStorage.setItem('desk-session', 'active')
+      else sessionStorage.removeItem('desk-session')
+    } catch {
+      // Storage can be disabled. In that case the session lasts until reload.
+    }
     dispatch(api.util.resetApiState())
   },
 })

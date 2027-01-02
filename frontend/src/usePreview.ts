@@ -12,7 +12,6 @@ import {
   initialThreads,
   office,
   unassigned,
-  user,
   type Entry,
   type Patch,
   type IssueChange,
@@ -142,17 +141,19 @@ function uploads(author: string, files: File[] = []) {
   return files.map((f) => event(author, 'Attached ' + f.name))
 }
 
-export function usePreview() {
+export function usePreview(user: string, reportApps: { slug: string; key_prefix: string }[]) {
   const [issues, setIssues] = useState(seed)
+  const [submittedKeys, setSubmittedKeys] = useState<string[]>([])
   const [threads, setThreads] = useState(initialThreads)
   function append(key: string, ...entries: Entry[]) {
     setThreads((t) => ({ ...t, [key]: [...(t[key] ?? []), ...entries] }))
   }
   function create(data: Submission) {
-    const key = nextKey(data.app, issues)
-    const issue = submitted(data, key, Date.now())
+    const key = nextKey(data.app, issues, reportApps)
+    setSubmittedKeys((keys) => [...keys, key])
+    const issue = { ...submitted(data, key, Date.now()), reporter: user }
     setIssues((list) => [issue, ...list])
-    append(key, event(office, 'Reported the issue.'), ...uploads(office, data.files))
+    append(key, event(user, 'Reported the issue.'), ...uploads(user, data.files))
     return key
   }
   function post(key: string, entry: Entry) {
@@ -186,7 +187,7 @@ export function usePreview() {
     if (
       !issue ||
       !['Done', 'Cancelled'].includes(issue.status) ||
-      (byReporter && issue.reporter !== office)
+      (byReporter && issue.reporter !== user)
     )
       return
     const updated: Issue = {
@@ -198,9 +199,9 @@ export function usePreview() {
     }
     setIssues((list) => list.map((i) => (i.key === key ? updated : i)))
     append(key, {
-      ...event(byReporter ? office : user, 'Reopened the issue.'),
+      ...event(user, 'Reopened the issue.'),
       changes: [{ field: 'Status', from: issue.status, to: 'Triage' }],
     })
   }
-  return { issues, threads, create, post, change, reopen }
+  return { submittedKeys, issues, threads, create, post, change, reopen }
 }

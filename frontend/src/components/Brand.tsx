@@ -1,5 +1,6 @@
 import { Globe2, AudioLines, Megaphone, Aperture } from 'lucide-react'
-import { apps } from '../sampleIssues'
+import { useOutletContext } from 'react-router-dom'
+import type { Profile } from '../api'
 
 export function AppMark({ slug }: { slug: string }) {
   const Mark =
@@ -21,7 +22,9 @@ export function AppMark({ slug }: { slug: string }) {
 }
 
 export function AppName({ slug }: { slug: string }) {
-  return apps.find((a) => a.slug === slug)?.name
+  return (
+    useOutletContext<Profile>().memberships.find((m) => m.app_slug === slug)?.app_name ?? slug
+  )
 }
 
 export function Brand() {

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { Link, useLocation, useMatch } from 'react-router-dom'
+import type { Profile } from '../api'
+import { Link, useLocation, useMatch, useOutletContext } from 'react-router-dom'
 import {
   Activity,
   ArrowRight,
@@ -89,6 +90,7 @@ export function Conversation({
   role: string
   issueKey?: string
 }) {
+  const profile = useOutletContext<Profile>()
   const location = useLocation()
   const reporter = role === 'Reporter'
   const activityRoute = useMatch('/issues/:key/activity')
@@ -107,7 +109,7 @@ export function Conversation({
   function submit() {
     if (!draft.trim()) return
     post({
-      author: reporter ? 'CSE Dept. Office' : 'Aman Kapoor',
+      author: profile.full_name || profile.email,
       kind: audience,
       files: files[audience],
       body: draft.trim(),

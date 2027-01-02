@@ -1,6 +1,6 @@
 ﻿import { useState, type FormEvent } from 'react'
 import { useSelector } from 'react-redux'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, LoaderCircle, MailCheck } from 'lucide-react'
 import {
   useForgotPasswordMutation,
@@ -9,8 +9,6 @@ import {
   useLoginMutation,
   useVerifyEmailMutation,
   useResendOtpMutation,
-  useGetMeQuery,
-  useLogoutMutation,
 } from '../api'
 import { selectAccess } from '../session'
 import { Brand } from './Brand'
@@ -34,37 +32,6 @@ function errorMessage(error: unknown) {
     }
   }
   return 'Could not complete the request. Check your connection and try again.'
-}
-
-function Account() {
-  const { data, isError, refetch } = useGetMeQuery()
-  const [logout] = useLogoutMutation()
-  return (
-    <div className="grid gap-5">
-      <h1>Signed in</h1>
-      {data ? (
-        <div className="wrap-anywhere">
-          <strong>{data.full_name}</strong>
-          <p className="text-muted">{data.email}</p>
-        </div>
-      ) : isError ? (
-        <button
-          className="secondary"
-          onClick={() => refetch()}
-        >
-          Retry loading profile
-        </button>
-      ) : (
-        <p role="status">Loading profile…</p>
-      )}
-      <button
-        className="secondary"
-        onClick={() => logout()}
-      >
-        Sign out
-      </button>
-    </div>
-  )
 }
 
 function RecoveryForm() {
@@ -342,7 +309,7 @@ function AuthForm() {
           className="primary min-h-11"
           disabled={busy}
         >
-          {action}
+          {busy && !signup && !verify ? 'Signing in...' : action}
           {busy ? <LoaderCircle className="animate-spin" /> : <ArrowRight />}
         </button>
         {verify && (
@@ -389,6 +356,20 @@ function AuthForm() {
 export default function Auth() {
   const access = useSelector(selectAccess)
   const location = useLocation()
+  if (access) {
+    const from = location.state?.from
+    const destination =
+      typeof from === 'string' &&
+      /^\/issues\/[a-z0-9_-]+(?:\/(?:comments|activity))?\/?(?:[?#].*)?$/i.test(from)
+        ? from
+        : '/'
+    return (
+      <Navigate
+        to={destination}
+        replace
+      />
+    )
+  }
   return (
     <main className="flex min-h-dvh flex-col bg-page p-5 sm:p-8">
       <div className="flex items-center justify-between">
@@ -397,9 +378,7 @@ export default function Auth() {
       </div>
       <div className="grid flex-1 place-items-center py-8">
         <section className="w-full max-w-[430px] rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-9 [&_input]:min-h-11">
-          {access ? (
-            <Account />
-          ) : ['/forgot-password', '/reset-password'].includes(location.pathname) ? (
+          {['/forgot-password', '/reset-password'].includes(location.pathname) ? (
             <RecoveryForm key={location.key} />
           ) : (
             <AuthForm key={location.key} />

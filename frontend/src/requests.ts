@@ -8,8 +8,10 @@ import {
 import { refreshed, selectAccess, signedOut, type Tokens } from './session'
 import type { RootState } from './store'
 
+export const browserHeaders = { 'X-Desk-Session': 'browser' }
 const plain = fetchBaseQuery({ baseUrl: '/api/', timeout: 15000 })
 const authorized = fetchBaseQuery({
+  timeout: 15000,
   baseUrl: '/api/',
   prepareHeaders(headers, { getState }) {
     const access = selectAccess(getState() as RootState)
@@ -28,7 +30,7 @@ const pending = new WeakMap<Tokens, Promise<Tokens | null>>()
 async function rotate(tokens: Tokens, context: BaseQueryApi) {
   // A cancelled profile request should not cancel a shared refresh.
   const result = await plain(
-    { url: 'auth/refresh/', method: 'POST', body: { refresh: tokens.refresh } },
+    { url: 'auth/refresh/', method: 'POST', headers: browserHeaders },
     { ...context, signal: new AbortController().signal },
     {},
   )
@@ -40,7 +42,7 @@ async function rotate(tokens: Tokens, context: BaseQueryApi) {
     return null
   }
   const pair = result.data as Tokens
-  if (!pair?.access || !pair.refresh) return null
+  if (!pair?.access) return null
   if (current) context.dispatch(refreshed(pair))
   return pair
 }
@@ -83,9 +85,9 @@ export async function logoutSession(context: BaseQueryApi) {
   const { tokens } = session(context)
   context.dispatch(signedOut())
   if (!tokens) return { data: undefined }
-  const latest = (await pending.get(tokens)) ?? tokens
+  await pending.get(tokens)
   const result = await plain(
-    { url: 'auth/logout/', method: 'POST', body: { refresh: latest.refresh } },
+    { url: 'auth/logout/', method: 'POST', headers: browserHeaders },
     context,
     {},
   )

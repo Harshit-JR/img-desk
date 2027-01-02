@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
-export type Tokens = { access: string; refresh: string }
+export type Tokens = { access: string }
 type Session = { tokens: Tokens | null; generation: number }
 
 const initialState: Session = { tokens: null, generation: 0 }

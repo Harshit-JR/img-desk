@@ -246,7 +246,11 @@ export const initialReports: Report[] = [
 ]
 
 // A preview-only sequence. Django assigns the real key on issue creation.
-export function nextKey(slug: string, reports: Issue[]) {
+export function nextKey(
+  slug: string,
+  reports: Issue[],
+  apps: { slug: string; key_prefix: string }[],
+) {
   const app = apps.find((a) => a.slug === slug)
   if (!app) throw new Error('No reporter membership')
   const numbers = [...reports]

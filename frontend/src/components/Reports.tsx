@@ -13,7 +13,7 @@ import {
   SearchX,
   X,
 } from 'lucide-react'
-import { reportApps, stages, type Report, type Issue } from '../sampleIssues'
+import { stages, type Report, type Issue } from '../sampleIssues'
 import { AppMark, AppName } from './Brand'
 
 import { FilePicker, Resources } from './Files'
@@ -21,6 +21,7 @@ import type { Submission } from '../usePreview'
 import { TriageActions } from './IssueActions'
 import type { IssueChange } from '../workspace'
 type PortalProps = {
+  reportApps: { slug: string; name: string }[]
   reopen: (key: string) => void
   discussion: (key: string) => Discussion
   scope: string
@@ -29,10 +30,12 @@ type PortalProps = {
 }
 
 function ReportForm({
+  reportApps,
   scope,
   onSubmit,
 }: {
   scope: string
+  reportApps: PortalProps['reportApps']
   onSubmit: (data: Submission) => void
 }) {
   const [files, setFiles] = useState<File[]>([])
@@ -250,7 +253,14 @@ function ReportRow({
   )
 }
 
-export function Portal({ reports, scope, onCreate, discussion, reopen }: PortalProps) {
+export function Portal({
+  reportApps,
+  reports,
+  scope,
+  onCreate,
+  discussion,
+  reopen,
+}: PortalProps) {
   const [notice, setNotice] = useState('')
   const [status, setStatus] = useState('All')
   const [query, setQuery] = useState('')
@@ -299,6 +309,7 @@ export function Portal({ reports, scope, onCreate, discussion, reopen }: PortalP
           </p>
         </div>
         <ReportForm
+          reportApps={reportApps}
           key={scope}
           scope={scope}
           onSubmit={(data) => {

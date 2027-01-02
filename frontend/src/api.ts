@@ -1,6 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react'
 import { signedIn, type Tokens } from './session'
-import { authenticatedQuery, logoutSession } from './requests'
+import { authenticatedQuery, browserHeaders, logoutSession } from './requests'
 
 type Credentials = { email: string; password: string }
 
@@ -46,7 +46,7 @@ export const api = createApi({
       query: (body) => ({ url: 'auth/resend-otp/', method: 'POST', body }),
     }),
     login: builder.mutation<Tokens, Credentials>({
-      query: (body) => ({ url: 'auth/login/', method: 'POST', body }),
+      query: (body) => ({ url: 'auth/login/', method: 'POST', headers: browserHeaders, body }),
       async onQueryStarted(_, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled
